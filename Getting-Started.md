@@ -162,6 +162,7 @@ public override void Init(IRouter router, DiContainer container)
 If you press play you should now see a huge number of logs. The hierarchy also goes a bit crazy since you are creating and destroying many`hello-world` GameObjects under `App` very fast.
 
 By now you should start seen the benefits of this kind of approach. I'll name a few
+
 1. Views are transient. This means that if you can get to a successful initial state once, you are very much guaranteed that you'll always be able to get there. This is mainly because `Presenters` are always destroyed/created when switching views, so a presenter **cannot** hold state between different requests simply because its not the same one.
 1. Your presenters can be parameterized by the function requesting it. You can use the `parameters` and `body` parameters of the `IRouter.GoTo` method to pass around information.
 1. You can create basic self-contained components and create views by composing them. This is done by simply requesting the components (`Presenters`, `Elements`, `Controllers`, `Services`) on your `Constructor` method.
