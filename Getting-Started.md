@@ -111,3 +111,57 @@ namespace MyApp
 At the moment you aren't doing much yet in here except for using the provided router to go to the `HelloWorldPresenter` via its `path` variable. The uMVC router is very much like the AngularJS router, you use it to go to another view and optionally past it some `parameters` and maybe a `body` object. See the Router page for more information.
 
 ### Wrapping Up
+
+Go back to Unity and create and empty GameObject, name it `App`, attach a `RectTransform`and a `Startup` component to it. Save the current scene as `app` under `/App`.
+
+You can now press play! You'll notice that a `hello-world(Clone)` GameObject is instantiated it the hierarchy under `App`. Also, if you look at the console you'll see "Hello MVC" among other logs. Congratulations, you created your first `uMVC` app. While basic, what you just did is the core of every `uMVC` application.
+
+### Doing something more interesting using DI
+Most of you at this point might be unimpressed so lets do something more interesting, lets create a simple counter by modifying the current example.
+
+First modify your `HelloWorldPresenter` a little like this
+
+```
+private int n;
+public IRouter router { get; private set; }
+
+[PostInject]
+public void Constructor(IRouter router, IRequest request)
+{
+    this.router = router;
+
+    n = (int)request.body;
+    print(n);
+}
+
+public void Start()
+{
+    router.GoTo
+    (
+        url: path,
+        body: n + 1
+    );
+}
+```
+Notice that now your are expecting an `IRouter` and an `IRequest`, don't worry about how to get them, they'll be automatically provided for you. uMVC uses Zenject to provide you with the dependencies you need. From an architecture point of view this is a mayor benefit: you can avoid using static variables to communicate, your code becomes testable, and you don't have to go about searching for dependencies manually.
+
+You can also request a `DiContainer`, an `IResponse` and most probably all the other Presenters, Elements, Controllers, and Services you might create.
+
+Finally, modify your `Init` method on the `Starup` script to also pass in a body
+```
+public override void Init(IRouter router, DiContainer container)
+{
+    router.GoTo
+    (
+        url: HelloWorldPresenter.path,
+        body: 0
+    );
+}
+```
+
+If you press play you should now see a huge number of logs. The hierarchy also goes a bit crazy since you are creating and destroying many`hello-world` GameObjects under `App` very fast.
+
+By now you should start seen the benefits of this kind of approach. I'll name a few
+1. Views are transient. This means that if you can get to a successful initial state once, you are very much guaranteed that you'll always be able to get there. This is mainly because `Presenters` are always destroyed/created when switching views, so a presenter **cannot** hold state between different requests simply because its not the same one.
+1. Your presenters can be parameterized by the function requesting it. You can use the `parameters` and `body` parameters of the `IRouter.GoTo` method to pass around information.
+1. You can create basic self-contained components and create views by composing them. This is done by simply requesting the components (`Presenters`, `Elements`, `Controllers`, `Services`) on your `Constructor` method.
